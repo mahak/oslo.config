@@ -3420,18 +3420,41 @@ class RegisterOptNameTestCase(BaseTestCase):
             self.assertRaises(ValueError, self.conf.register_opt, opt)
 
 
-class ProjectAttributeTestCase(base.BaseTestCase):
-    def test_project_is_none_before_call(self):
-        # A freshly constructed ConfigOpts must expose a 'project'
-        # attribute even before it has been called to parse options,
-        # rather than raising NoSuchOptError.
-        conf = cfg.ConfigOpts()
-        self.assertIsNone(conf.project)
+class SetupAttributeTestCase(base.BaseTestCase):
+    # These attributes are only assigned in ConfigOpts._setup(), which
+    # runs when the config object is called. Accessing them beforehand
+    # must not raise a misleading NoSuchOptError.
+    attrs = (
+        'project',
+        'prog',
+        'version',
+        'usage',
+        'default_config_files',
+        'default_config_dirs',
+    )
 
-    def test_project_set_after_call(self):
+    def test_attrs_are_none_before_call(self):
         conf = cfg.ConfigOpts()
-        conf([], project='testproject', version='1.0')
+        for attr in self.attrs:
+            self.assertIsNone(getattr(conf, attr))
+
+    def test_attrs_set_after_call(self):
+        conf = cfg.ConfigOpts()
+        conf(
+            [],
+            project='testproject',
+            prog='testprog',
+            version='1.0',
+            usage='%prog [options]',
+            default_config_files=[],
+            default_config_dirs=[],
+        )
         self.assertEqual('testproject', conf.project)
+        self.assertEqual('testprog', conf.prog)
+        self.assertEqual('1.0', conf.version)
+        self.assertEqual('%prog [options]', conf.usage)
+        self.assertEqual([], conf.default_config_files)
+        self.assertEqual([], conf.default_config_dirs)
 
 
 class TemplateSubstitutionTestCase(BaseTestCase):

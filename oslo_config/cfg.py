@@ -2490,6 +2490,11 @@ class ConfigOpts(Mapping[str, Any]):
     def __init__(self) -> None:
         """Construct a ConfigOpts object."""
         self.project: str | None = None
+        self.prog: str | None = None
+        self.version: str | None = None
+        self.usage: str | None = None
+        self.default_config_files: list[str] | None = None
+        self.default_config_dirs: list[str] | None = None
 
         self._opts: dict[str, _OptInfo] = {}  # keyed by opt dest
         self._groups: dict[str, OptGroup] = {}
@@ -4029,6 +4034,8 @@ class ConfigOpts(Mapping[str, Any]):
 
         assert self._args is not None
         assert self._oparser is not None
+        assert self.default_config_files is not None
+        assert self.default_config_dirs is not None
 
         # handle --config-file args or the default_config_files
         for arg in self._args:
